@@ -101,6 +101,12 @@
   tr.row td:first-child b { color: #3b2d3f; font-weight: 700; letter-spacing: .3px; }
   .arrow { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #f3ecf4; color: #714B67; margin-right: 8px; font-size: 11px; transition: transform .2s, background .15s; }
   tr.row:hover .arrow { background: #714B67; color: #fff; }
+tr.row td { vertical-align: middle; }
+td.codecell { white-space: nowrap; }
+td.codecell { display: table-cell; }
+td.codecell > span.arrow, td.codecell > b { display: inline-block; vertical-align: middle; }
+td.codecell > span.arrow { width: 24px; height: 24px; line-height: 24px; text-align: center; margin-right: 8px; }
+td.codecell > b { font-size: 13px; }
   .tag { border-radius: 999px; padding: 4px 12px; margin: 2px 4px 2px 0; font-size: 12px; font-weight: 500; }
   .tag.concept { background: #ece7fb; color: #5b47a6; border: 1px solid #dcd3f5; }
   .tag.cat { background: #e7f5ee; color: #2e7450; border: 1px solid #cdeadb; }
