@@ -324,7 +324,7 @@ function renderSections(f) {
 }
 
 function detailHtml(f) {
-  return `<div class="muted">Stage: ${esc(f.stage)} · Product: ${esc(f.productType)} · Priority: ${esc(f.priority)} · Effort: ${esc(f.effortLevel)} · Affects go-live: ${esc(f.affectsGoLive)} · Summary: ${esc(f.summarySource)} · Fetched: ${esc(f.fetchedAt)} · Sent from: ${esc(f.senderIp || "-")}</div>
+  return `
     ${renderSections(f)}`;
 }
 
