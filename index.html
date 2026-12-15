@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ECP Feature Hub</title>
+<title>EvA ECP Feature Hub</title>
 <style>
   body { font-family: Segoe UI, Arial, sans-serif; margin: 0; background: #f4f6f9; color: #1d2430; }
   header { background: #2b3a55; color: #fff; padding: 14px 22px; }
@@ -138,7 +138,7 @@ td.codecell > b { font-size: 13px; }
     <path d="M134.2,205.8c1-6.6,2.1-13.1,3.6-19.7,14.7-73.4,47.6-120.1,65.2-149.5-6,23.4-12.6,52.5-12.6,52.5-9.5,43.8-12.9,82.3-13,114,45.6-3.8,97.9-11.5,153.1-25.9,0,0,29.7-7.7,57.9-15.1-74.1,39.2-147.1,69.3-209.3,84.9,2.9,31.9,8.1,50.1,8.3,50.7l201.3-33.4V58.9c-.1,0-368.6-44.3-368.6-44.3v188.3s44.9,5.7,114.1,2.9h0c0,0,0,0,0,0Z" fill="#f69221"/>
     <path d="M130.4,256.6c-64.8,9-110.4,8.3-110.4,8.3v60.6l112.9-18.7c-.3-2.1-2.8-22.6-2.5-50.3h0Z" fill="#f69221"/>
   </svg>
-  <h1>ECP Feature Hub <span class="sub">local</span></h1>
+  <h1>EvA ECP Feature Hub</h1>
 </header>
 <main>
   <div>
@@ -240,7 +240,7 @@ function pdfHtml(f) {
   const meta = [['Stage', f.stage], ['Product', f.productType], ['Priority', f.priority], ['Effort', f.effortLevel], ['Affects go-live', f.affectsGoLive], ['Business Analyst', f.businessAnalyst]]
     .filter(x => x[1]).map(x => `<tr><th>${esc(x[0])}</th><td>${esc(x[1])}</td></tr>`).join('');
   const now = new Date().toLocaleString();
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(f.code)} - ECP Feature Hub</title><style>
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>EvA ECP Feature Hub</title><style>
   @page { size: A4; margin: 0; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   body { font-family: Bahnschrift, "Segoe UI", Arial, sans-serif; color: #3b2d3f; font-size: 10.5pt; margin: 0; padding: 0; }
