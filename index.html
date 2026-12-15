@@ -219,7 +219,7 @@ function call(fn, ...args) {
 async function deleteOne(e, code) {
   e.stopPropagation();
   if (!confirm('Delete ' + code + ' from the hub? This removes it for everyone.')) return;
-  const d = await call('deleteFeature', code);
+  const d = await call('deleteFeature', code); allItems = null;
   if (!d.ok) { alert(d.message || 'Could not delete this task.'); return; }
   loadFeatures();
 }
@@ -288,8 +288,7 @@ function pdfHtml(f) {
   </body></html>`;
 }
 async function downloadPdf(code) {
-  const d = await call('listFeatures', { code: code });
-  const f = (d.items || []).find(x => x.code === code);
+  const f = (allItems || []).find(x => x.code === code);
   if (!f) { alert('This feature could not be loaded.'); return; }
   const w = window.open('', '_blank');
   if (!w) { alert('Allow pop-ups for this page to download the PDF.'); return; }
@@ -328,16 +327,24 @@ function detailHtml(f) {
     ${renderSections(f)}`;
 }
 
-async function loadFeatures() {
-  const p = new URLSearchParams();
-  const c = selected('.cf'), k = selected('.kf');
-  if (c.length) p.set('concept', c.join(','));
-  if (k.length) p.set('category', k.join(','));
-  const s = selected('.sf');
-  if (s.length) p.set('sentBy', s.join(','));
-  if ($('#codeF').value.trim()) p.set('code', $('#codeF').value.trim());
-  if ($('#textF').value.trim()) p.set('q', $('#textF').value.trim());
-  const d = await call('listFeatures', Object.fromEntries(p));
+let allItems = null;
+function filterItems(items) {
+  const c = selected('.cf'), k = selected('.kf'), s = selected('.sf');
+  const code = $('#codeF').value.trim().toLowerCase(), q = $('#textF').value.trim().toLowerCase();
+  return items.filter(f =>
+    (!c.length || (f.conceptTypes || []).some(t => c.includes(t))) &&
+    (!k.length || (f.taskCategories || []).some(t => k.includes(t))) &&
+    (!s.length || s.includes(f.sentBy)) &&
+    (!code || String(f.code || '').toLowerCase().includes(code)) &&
+    (!q || JSON.stringify(f).toLowerCase().includes(q)));
+}
+// Fetch from the server only when needed; filters are applied instantly on this copy.
+async function loadFeatures(force) {
+  if (force || !allItems) { const d = await call('listFeatures', {}); allItems = d.items || []; }
+  const items = filterItems(allItems);
+  renderItems({ count: items.length, items });
+}
+function renderItems(d) {
   $('#countLbl').innerHTML = `Features <span class="count">${d.count}</span>`;
   if (!d.items.length) {
     $('#rows').innerHTML = '<tr><td colspan="4" class="empty">No features match these filters.</td></tr>';
@@ -368,8 +375,8 @@ $('#clearBtn').onclick = () => { document.querySelectorAll('.cf,.kf,.sf').forEac
 
 loadOptions(); loadFeatures();
 // Keep the list fresh: reload every 60 seconds and when the tab is shown again.
-setInterval(() => { if (!document.hidden) loadFeatures(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) loadFeatures(); });
+setInterval(() => { if (!document.hidden) loadFeatures(true); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadFeatures(true); });
 </script>
 </body>
 </html>
