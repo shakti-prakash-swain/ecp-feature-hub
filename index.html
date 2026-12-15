@@ -159,7 +159,7 @@ td.codecell > b { font-size: 13px; }
   <section>
     <h2 id="countLbl">Features</h2>
     <table>
-      <thead><tr><th style="white-space:nowrap">Code</th><th>Title</th><th>Concept type</th><th>Task category</th><th style="white-space:nowrap">Sent by</th><th></th></tr></thead>
+      <thead><tr><th style="white-space:nowrap">Code</th><th>Title</th><th>Concept type</th><th>Task category</th><th style="white-space:nowrap">Sent by</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </section>
@@ -340,7 +340,7 @@ async function loadFeatures() {
   const d = await call('listFeatures', Object.fromEntries(p));
   $('#countLbl').innerHTML = `Features <span class="count">${d.count}</span>`;
   if (!d.items.length) {
-    $('#rows').innerHTML = '<tr><td colspan="6" class="empty">No features match these filters.</td></tr>';
+    $('#rows').innerHTML = '<tr><td colspan="5" class="empty">No features match these filters.</td></tr>';
     return;
   }
   $('#rows').innerHTML = d.items.map(f => {
@@ -351,10 +351,10 @@ async function loadFeatures() {
       <td>${esc(f.title)}</td>
       <td>${f.conceptTypes.map(t => `<span class="tag concept">${esc(t)}</span>`).join('')}</td>
       <td>${f.taskCategories.map(t => `<span class="tag cat">${esc(t)}</span>`).join('')}</td>
-      <td class="muted">${esc(f.sentBy || '')}</td><td class="delcell"><button class="bin" data-del="${esc(f.code)}" title="Delete this task" aria-label="Delete this task" style="background:none;border:0;cursor:pointer;color:#8f6584;padding:4px;border-radius:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></td>
-    </tr>` + (isOpen ? `<tr><td colspan="6" class="detail">${pdfBar(f)}${detailHtml(f)}</td></tr>` : '');
+      <td class="muted">${esc(f.sentBy || '')}</td>
+    </tr>` + (isOpen ? `<tr><td colspan="5" class="detail">${pdfBar(f)}${detailHtml(f)}</td></tr>` : '');
   }).join('');
-  document.querySelectorAll('button.bin').forEach(b => b.onclick = e => deleteOne(e, b.dataset.del));
+  
   document.querySelectorAll('tr.row').forEach(tr => tr.onclick = () => {
     const code = tr.dataset.code;
     if (openCodes.has(code)) openCodes.delete(code); else openCodes.add(code);
