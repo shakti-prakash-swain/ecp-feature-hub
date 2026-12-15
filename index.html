@@ -281,7 +281,7 @@ function pdfHtml(f) {
   </body></html>`;
 }
 async function downloadPdf(code) {
-  const d = await call('getFeature', code);
+  const d = await call('listFeatures', { code: code });
   const f = (d.items || []).find(x => x.code === code);
   if (!f) { alert('This feature could not be loaded.'); return; }
   const w = window.open('', '_blank');
