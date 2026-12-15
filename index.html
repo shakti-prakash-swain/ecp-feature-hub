@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ECP Feature Hub</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 0; background: #f4f6f9; color: #1d2430; }
+  header { background: #2b3a55; color: #fff; padding: 14px 22px; }
+  header h1 { margin: 0; font-size: 20px; }
+  main { display: grid; grid-template-columns: 300px 1fr; gap: 16px; padding: 16px 22px; }
+  section { background: #fff; border-radius: 8px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  label.chk { display: block; font-size: 13px; margin: 3px 0; }
+  input[type=text] { width: 100%; padding: 7px; box-sizing: border-box; border: 1px solid #c9d1de; border-radius: 4px; }
+  button { background: #2b3a55; color: #fff; border: 0; padding: 8px 14px; border-radius: 4px; cursor: pointer; }
+  button.light { background: #e7ebf2; color: #1d2430; }
+  .msg { margin-top: 8px; font-size: 13px; }
+  .ok { color: #16733a; } .bad { color: #b42318; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px; border-bottom: 1px solid #e3e7ee; vertical-align: top; }
+  tr.row { cursor: pointer; } tr.row:hover { background: #f1f5fb; }
+  .arrow { display: inline-block; width: 22px; color: #2b3a55; font-size: 14px; user-select: none; }
+  .tag { display: inline-block; background: #e7ebf2; border-radius: 10px; padding: 2px 8px; margin: 2px 2px 2px 0; font-size: 12px; }
+  .muted { color: #6b7685; font-size: 12px; }
+  .detail { background: #f7f9fc; padding: 10px 14px 14px 36px; }
+  .card { background: #fff; border: 1px solid #e3e7ee; border-radius: 6px; padding: 10px 12px; margin-top: 10px; }
+  .card h3 { margin: 0 0 6px; font-size: 14px; color: #2b3a55; }
+  .card ul { margin: 0 0 0 18px; padding: 0; font-size: 13px; line-height: 1.5; }
+  table.lr { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  table.lr th, table.lr td { border: 1px solid #e3e7ee; padding: 5px 7px; text-align: left; vertical-align: top; }
+  table.lr th { background: #eef2f8; }
+  .empty { padding: 20px; text-align: center; color: #6b7685; }
+
+  /* ---- visual polish ---- */
+  body { font-family: "Segoe UI", system-ui, Arial, sans-serif; background: linear-gradient(180deg, #eef2f8 0%, #f7f9fc 100%); min-height: 100vh; }
+  header { background: linear-gradient(120deg, #1f2d4a 0%, #3a5a8c 100%); padding: 20px 28px; box-shadow: 0 2px 10px rgba(20,30,50,.25); }
+  header h1 { font-size: 22px; letter-spacing: .3px; font-weight: 600; }
+  main { padding: 22px 28px; gap: 20px; grid-template-columns: 280px 1fr; }
+  section { border-radius: 12px; padding: 18px; box-shadow: 0 4px 14px rgba(30,45,74,.08); border: 1px solid #e6ebf3; }
+  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: #5a6b85; margin-bottom: 12px; }
+  input[type=text] { border-radius: 8px; padding: 9px 12px; border: 1px solid #d6dde9; background: #fbfcfe; transition: border-color .15s, box-shadow .15s; font-size: 13px; }
+  input[type=text]:focus { outline: none; border-color: #5b7db8; box-shadow: 0 0 0 3px rgba(91,125,184,.18); }
+  label.chk { padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  label.chk:hover { background: #f1f5fb; }
+  input[type=checkbox] { accent-color: #3a5a8c; margin-right: 6px; }
+  button.light { background: #eef2f8; color: #2b3a55; border-radius: 8px; padding: 9px 14px; font-weight: 500; }
+  button.light:hover { background: #dfe6f1; }
+  .msg { font-size: 13px; }
+  .features-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .count { background: #3a5a8c; color: #fff; border-radius: 999px; padding: 3px 11px; font-size: 12px; font-weight: 600; }
+  table { border-collapse: separate; border-spacing: 0; }
+  thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #7a869a; background: #f5f7fb; border-bottom: 1px solid #e3e8f1; padding: 10px 12px; }
+  tbody td { padding: 12px; border-bottom: 1px solid #eef1f6; font-size: 13.5px; }
+  tr.row { transition: background .15s; }
+  tr.row:hover { background: #f5f8fd; }
+  tr.row td:first-child b { color: #1f2d4a; font-weight: 600; }
+  .arrow { color: #3a5a8c; font-size: 13px; width: 26px; transition: transform .15s; }
+  .tag { border-radius: 999px; padding: 3px 10px; margin: 2px 3px 2px 0; font-size: 12px; font-weight: 500; border: 1px solid transparent; }
+  .tag.concept { background: #e8f0ff; color: #2c4f9e; border-color: #cfdcf7; }
+  .tag.cat { background: #eaf7ef; color: #1f6b3d; border-color: #cbe9d6; }
+  .detail { background: linear-gradient(180deg, #f7f9fd 0%, #fbfcfe 100%); padding: 14px 18px 18px 40px; border-left: 3px solid #3a5a8c; }
+  .card { border-radius: 10px; padding: 12px 14px; margin-top: 12px; box-shadow: 0 2px 6px rgba(30,45,74,.06); border: 1px solid #e6ebf3; }
+  .card h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: #3a5a8c; padding-bottom: 6px; border-bottom: 1px solid #eef1f6; margin-bottom: 8px; }
+  .card ul { font-size: 13.5px; line-height: 1.6; }
+  .card a { color: #2c6fd1; text-decoration: none; }
+  .card a:hover { text-decoration: underline; }
+  table.lr { border-radius: 8px; overflow: hidden; border: 1px solid #e3e8f1; }
+  table.lr th { background: #eef2f8; color: #3a5a8c; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  table.lr th, table.lr td { border: none; border-bottom: 1px solid #eef1f6; padding: 7px 10px; }
+  .meta { display: inline-block; background: #fff; border: 1px solid #e6ebf3; border-radius: 8px; padding: 6px 10px; margin-bottom: 4px; font-size: 12px; color: #5a6b85; }
+  /* ---- hub page: match the popup look ---- */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  body { font-family: Bahnschrift, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #3b2d3f;
+    background: radial-gradient(circle at top left, #f6e9f3 0%, #efeaf7 50%, #e9f2f8 100%); min-height: 100vh; }
+  header { background: linear-gradient(120deg, #714B67 0%, #8f6584 55%, #5f7aa8 100%); padding: 26px 34px;
+    box-shadow: 0 8px 24px rgba(113,75,103,.25); border-radius: 0 0 28px 28px; }
+  td b { white-space: nowrap; }
+  header h1 { font-size: 24px; font-weight: 600; letter-spacing: .3px; }
+  header.brand { display: flex; align-items: center; gap: 18px; }
+  .eva-logo { height: 44px; width: auto; flex: none; }
+  header h1 { margin: 0; }
+  header h1 .sub { font-size: 13px; font-weight: 400; opacity: .75; margin-left: 6px; }
+  main { padding: 26px 34px; gap: 22px; grid-template-columns: 290px 1fr; animation: fadeUp .4s ease-out both; }
+  section { background: rgba(255,255,255,.92); border: 1px solid #efe7f1; border-radius: 26px;
+    box-shadow: 0 10px 30px rgba(113,75,103,.10); padding: 22px; }
+  section h2 { font-size: 12px; letter-spacing: 1.2px; color: #8f6584; font-weight: 700; margin-bottom: 14px; }
+  input[type=text] { border-radius: 999px; padding: 11px 16px; border: 1px solid #e6d9e8; background: #fff; font-size: 13.5px; }
+  input[type=text]:focus { outline: none; border-color: #b58aa8; box-shadow: 0 0 0 4px rgba(181,138,168,.22); }
+  label.chk { display: flex; align-items: center; padding: 7px 10px; margin: 2px 0; border-radius: 999px; font-size: 13.5px; cursor: pointer; transition: background .15s; }
+  label.chk:hover { background: #f5eef6; }
+  input[type=checkbox] { accent-color: #714B67; margin-right: 9px; width: 15px; height: 15px; }
+  button.light { border-radius: 999px; background: #f3ecf4; color: #714B67; font-weight: 600; padding: 10px 18px; }
+  button.light:hover { background: #e9dbea; }
+  .features-count { display: inline-flex; align-items: center; gap: 8px; }
+  .count { background: linear-gradient(135deg, #8f6584, #714B67); color: #fff; border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 600; box-shadow: 0 4px 10px rgba(113,75,103,.3); }
+  table { border-collapse: separate; border-spacing: 0; }
+  thead th { background: transparent; color: #8f6584; font-size: 11px; letter-spacing: 1px; padding: 10px 14px; border-bottom: 1px solid #efe7f1; }
+  tbody td { padding: 15px 14px; border-bottom: 1px solid #f3edf5; font-size: 14px; }
+  tr.row { transition: background .15s, transform .15s; }
+  tr.row:hover { background: #faf5fb; }
+  tr.row td:first-child b { color: #3b2d3f; font-weight: 700; letter-spacing: .3px; }
+  .arrow { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #f3ecf4; color: #714B67; margin-right: 8px; font-size: 11px; transition: transform .2s, background .15s; }
+  tr.row:hover .arrow { background: #714B67; color: #fff; }
+  .tag { border-radius: 999px; padding: 4px 12px; margin: 2px 4px 2px 0; font-size: 12px; font-weight: 500; }
+  .tag.concept { background: #ece7fb; color: #5b47a6; border: 1px solid #dcd3f5; }
+  .tag.cat { background: #e7f5ee; color: #2e7450; border: 1px solid #cdeadb; }
+  .detail { background: linear-gradient(180deg, #faf6fb 0%, #fdfbfe 100%); padding: 16px 22px 22px 52px; border-left: 3px solid #8f6584; animation: fadeUp .3s ease-out both; }
+  .card { border-radius: 20px; padding: 16px 18px; margin-top: 14px; background: #fff; border: 1px solid #efe7f1; box-shadow: 0 4px 14px rgba(113,75,103,.07); }
+  .card h3 { font-size: 12px; letter-spacing: .9px; color: #714B67; padding: 0 0 10px; margin-bottom: 10px; border-bottom: 1px dashed #e6d9e8; }
+  .card ul { font-size: 13.5px; line-height: 1.7; padding-left: 18px; }
+  .card li::marker { color: #b58aa8; }
+  .card a { color: #5b47a6; text-decoration: none; border-bottom: 1px dotted #b8a8e0; }
+  .card a:hover { border-bottom-style: solid; }
+  table.lr { border-radius: 14px; overflow: hidden; border: 1px solid #efe7f1; }
+  table.lr th { background: #faf6fb; color: #8f6584; font-size: 11px; letter-spacing: .8px; }
+  table.lr th, table.lr td { border: none; border-bottom: 1px solid #f3edf5; padding: 9px 12px; font-size: 13px; }
+  .muted { color: #9a8c9e; }
+  .empty { padding: 36px; text-align: center; color: #9a8c9e; font-size: 14px; }
+</style>
+<style>
+  /* Same look for every action button in the task details */
+  .pdfbar .light { display: inline-flex; align-items: center; padding: 7px 16px; margin-left: 8px; border: 0; border-radius: 999px; background: #f3ecf4; color: #714B67; font: inherit; font-weight: 600; font-size: 12.5px; text-decoration: none; cursor: pointer; }
+  .pdfbar .light:hover { background: #e9dbea; }
+</style>
+</head>
+<body>
+<header class="brand">
+  <svg class="eva-logo" viewBox="0 0 400 351.8" xmlns="http://www.w3.org/2000/svg" aria-label="EvA logo" role="img">
+    <path d="M319.6,298.5l-1.2,6.9h11.2l-1.1,6.1h-11.2l-1.4,7.4h12.6l-1.2,6.4h-21l6.1-33.3h21l-1.2,6.4h-12.7Z" fill="#fff"/>
+    <path d="M344.9,318.5l8.1-17.2h7.7l-12.6,24.1h-9l-4.2-24.1h7.7l2.2,17.2h0Z" fill="#fff"/>
+    <path d="M379.7,319.5h-11.5l-2.8,5.9h-7.9l16.7-33.3h8.7l5.7,33.3h-8l-.9-5.9h0ZM378.8,313.4l-1.8-12.3-5.9,12.3h7.7Z" fill="#fff"/>
+    <path d="M134.2,205.8c1-6.6,2.1-13.1,3.6-19.7,14.7-73.4,47.6-120.1,65.2-149.5-6,23.4-12.6,52.5-12.6,52.5-9.5,43.8-12.9,82.3-13,114,45.6-3.8,97.9-11.5,153.1-25.9,0,0,29.7-7.7,57.9-15.1-74.1,39.2-147.1,69.3-209.3,84.9,2.9,31.9,8.1,50.1,8.3,50.7l201.3-33.4V58.9c-.1,0-368.6-44.3-368.6-44.3v188.3s44.9,5.7,114.1,2.9h0c0,0,0,0,0,0Z" fill="#f69221"/>
+    <path d="M130.4,256.6c-64.8,9-110.4,8.3-110.4,8.3v60.6l112.9-18.7c-.3-2.1-2.8-22.6-2.5-50.3h0Z" fill="#f69221"/>
+  </svg>
+  <h1>ECP Feature Hub <span class="sub">local</span></h1>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Filters</h2>
+      <input type="text" id="codeF" placeholder="Feature code">
+      <div style="margin-top:8px"><input type="text" id="textF" placeholder="Search text"></div>
+      <h2 style="margin-top:12px">Concept type</h2>
+      <div id="concepts"></div>
+      <h2 style="margin-top:12px">Task category</h2>
+      <div id="categories"></div>
+      <h2 style="margin-top:12px">Sent by</h2>
+      <div id="senders"></div>
+      <div style="margin-top:10px"><button class="light" id="clearBtn">Clear filters</button></div>
+      <p class="muted">Checkboxes inside one group = match any. Between groups = match all.</p>
+    </section>
+  </div>
+  <section>
+    <h2 id="countLbl">Features</h2>
+    <table>
+      <thead><tr><th style="white-space:nowrap">Code</th><th>Title</th><th>Concept type</th><th>Task category</th><th style="white-space:nowrap">Sent by</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const openCodes = new Set();
+
+// ---------- PDF export: print-ready A4 page with a border on every page ----------
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '.pdfbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.ba-line{font-size:14px;color:#3b2d3f;padding-left:4px}.ba-line b{font-weight:700;letter-spacing:.3px}.pdfbtns{display:flex;align-items:center;gap:0}.pdfbar button{padding:6px 14px;font-size:12.5px}';
+  document.head.appendChild(st);
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-pdf]');
+    if (!b) return;
+    e.stopPropagation();
+    downloadPdf(b.dataset.pdf);
+  });
+})();
+function isEmailLink(l) { return /^mailto:/i.test(l.url || '') || /^[^\s@\/]+@[^\s@\/]+\.[a-z]{2,}$/i.test((l.text || '').trim()); }
+function rowsTable(rows) {
+  const w = Math.max(...rows.map(r => r.length));
+  const three = w >= 3;
+  const heads = three ? ['Sl', 'Item', 'Description'] : ['Left', 'Right'];
+  const cols = three ? 3 : 2;
+  return `<table class="lr"><thead><tr>${heads.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${Array.from({ length: cols }, (_, i) => `<td>${esc(r[i] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+window.onerror = (m) => { document.body.insertAdjacentHTML("afterbegin", "<pre style=\"color:#b42318;background:#fff;padding:8px;white-space:pre-wrap\">" + m + "</pre>"); };
+var KEY = 'vwFHsjfqboaOAZDmru4bGEc310sBsZUv7OQYvHqx';
+function fixArgs_(fn, args) { if (fn === 'listFeatures') return [Object.assign({}, args[0] || {}, { key: KEY })]; return args.concat([KEY]); }
+var API = 'https://script.google.com/macros/s/AKfycbxKWvYk3vxZfQ-93prdfmpIOkN4M2p_TBxeayHhYBHv3nQ1T5T3reNqGBClhm04_3fydA/exec';
+function showErr_(fn, msg) { document.body.insertAdjacentHTML("afterbegin", "<pre style=\"color:#b42318;background:#fff;padding:8px;white-space:pre-wrap\">" + fn + ": " + msg + "</pre>"); }
+function call(fn, ...args) {
+  return new Promise((res, rej) => {
+    const name = 'cb_' + Math.random().toString(36).slice(2);
+    const q = new URLSearchParams({ key: KEY, callback: name });
+    if (fn === 'getOptions') q.set('action', 'options');
+    else if (fn === 'listFeatures') { q.set('action', 'list'); const p = args[0] || {}; ['concept', 'category', 'sentBy', 'code', 'q'].forEach(k => { if (p[k]) q.set(k, p[k]); }); }
+    else if (fn === 'deleteFeature') { q.set('action', 'delete'); q.set('code', args[0]); }
+    else { rej(new Error('Unknown call ' + fn)); return; }
+    const s = document.createElement('script');
+    const timer = setTimeout(() => fail('Timed out reaching the hub.'), 20000);
+    function done() { clearTimeout(timer); delete window[name]; s.remove(); }
+    function fail(msg) { done(); showErr_(fn, msg); rej(new Error(msg)); }
+    window[name] = (d) => {
+      done();
+      if (d && d.ok === false && d.message && d.items === undefined && d.conceptTypes === undefined) { showErr_(fn, d.message); rej(new Error(d.message)); return; }
+      res(d);
+    };
+    s.onerror = () => fail('Could not reach the hub.');
+    s.src = API + '?' + q.toString();
+    document.head.appendChild(s);
+  });
+}
+async function deleteOne(e, code) {
+  e.stopPropagation();
+  if (!confirm('Delete ' + code + ' from the hub? This removes it for everyone.')) return;
+  const d = await call('deleteFeature', code);
+  if (!d.ok) { alert(d.message || 'Could not delete this task.'); return; }
+  loadFeatures();
+}
+function pdfBar(f) { return `<div class="pdfbar"><div class="ba-line">Business Analyst: <b>${esc(f.businessAnalyst || "-")}</b></div><div class="pdfbtns">${f.odooLink ? `<a class="light" href="${esc(f.odooLink)}" target="_blank" rel="noopener">Open in Odoo</a>` : ""}<button class="light" data-pdf="${esc(f.code)}">Download PDF</button></div></div>`; }
+function pdfHtml(f) {
+  const cards = (f.sections || []).map(s => {
+    let body = '';
+    if (s.items && s.items.length) body += `<ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
+    const rows = s.rows || [];
+    if (rows.some(r => r[1])) body += rowsTable(rows);
+    else if (rows.length) body += `<ul>${rows.map(r => `<li>${esc(r[0])}</li>`).join('')}</ul>`;
+    return `<div class="card"><h3>${esc(s.title)}</h3>${body}</div>`;
+  }).join('');
+  const links = (f.links || []).filter(l => !isEmailLink(l)).map(l => `<li><a href="${esc(l.url)}">${esc(l.text)}</a></li>`).join('');
+  const files = (f.files || []).map(x => `<li>${esc(x)}</li>`).join('');
+  const docs = (links || files) ? `<div class="card"><h3>Documents and links</h3>${files ? `<ul>${files}</ul>` : ''}${links ? `<ul>${links}</ul>` : ''}</div>` : '';
+  const pills = (list, cls) => (list || []).map(t => `<span class="${cls}">${esc(t)}</span>`).join('');
+  const meta = [['Stage', f.stage], ['Product', f.productType], ['Priority', f.priority], ['Effort', f.effortLevel], ['Affects go-live', f.affectsGoLive], ['Sent by', f.sentBy], ['Business Analyst', f.businessAnalyst]]
+    .filter(x => x[1]).map(x => `<tr><th>${esc(x[0])}</th><td>${esc(x[1])}</td></tr>`).join('');
+  const now = new Date().toLocaleString();
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(f.code)} - ECP Feature Hub</title><style>
+  @page { size: A4; margin: 0; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { font-family: Bahnschrift, "Segoe UI", Arial, sans-serif; color: #3b2d3f; font-size: 10.5pt; margin: 0; padding: 0; }
+  table.pg { width: 100%; border-collapse: collapse; }
+  table.pg > thead > tr > td, table.pg > tfoot > tr > td, table.pg > tbody > tr > td { padding: 0; border: 0; }
+  .hs { height: 17mm; } .fs { height: 21mm; }
+  .wrap { padding: 0 16mm; }
+  .frame { position: fixed; top: 7mm; left: 7mm; right: 7mm; bottom: 7mm; border: 2.5px solid #714B67; border-radius: 10px; }
+  .frame::after { content: ''; position: absolute; top: 2mm; left: 2mm; right: 2mm; bottom: 2mm; border: .6px solid #c9b3c4; border-radius: 7px; }
+  .foot { position: fixed; bottom: 9mm; left: 16mm; right: 16mm; font-size: 8pt; color: #9a8c9e; display: flex; justify-content: space-between; }
+  .head { background: linear-gradient(120deg, #714B67, #8f6584 60%, #5f7aa8); color: #fff; border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; }
+  .head h1 { margin: 0; font-size: 17pt; font-weight: 600; }
+  .head .code { font-size: 10pt; opacity: .85; letter-spacing: .5px; }
+  .title { font-size: 13pt; font-weight: 600; margin: 14px 4px 8px; line-height: 1.35; }
+  .pill { display: inline-block; border-radius: 999px; padding: 3px 11px; margin: 0 5px 5px 0; font-size: 9pt; }
+  .concept { background: #ece7fb; color: #5b47a6; }
+  .cat { background: #e7f5ee; color: #2e7450; }
+  table.meta { width: 100%; border-collapse: collapse; margin: 6px 0 4px; font-size: 9.5pt; }
+  table.meta th { text-align: left; color: #8f6584; width: 16%; padding: 5px 8px; border-bottom: 1px solid #f3edf5; font-weight: 600; }
+  table.meta td { padding: 5px 8px; border-bottom: 1px solid #f3edf5; }
+  .card { border: 1px solid #efe7f1; border-radius: 10px; padding: 10px 14px; margin-top: 10px; break-inside: avoid; }
+  .card h3 { font-size: 9pt; letter-spacing: .9px; color: #714B67; margin: 0 0 6px; text-transform: uppercase; border-bottom: 1px dashed #e6d9e8; padding-bottom: 4px; }
+  ul { margin: 0; padding-left: 16px; font-size: 10pt; line-height: 1.55; }
+  table.lr { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 4px; }
+  table.lr th { background: #faf6fb; color: #8f6584; text-align: left; padding: 5px 8px; }
+  table.lr td { border-bottom: 1px solid #f3edf5; padding: 5px 8px; }
+  a { color: #5b47a6; word-break: break-all; }
+  </style><style>
+  /* Same look for every action button in the task details */
+  .pdfbar .light { display: inline-flex; align-items: center; padding: 7px 16px; margin-left: 8px; border: 0; border-radius: 999px; background: #f3ecf4; color: #714B67; font: inherit; font-weight: 600; font-size: 12.5px; text-decoration: none; cursor: pointer; }
+  .pdfbar .light:hover { background: #e9dbea; }
+</style>
+</head><body>
+  <div class="frame"></div>
+  <div class="foot"><span>ECP Feature Hub</span><span>${esc(now)}</span></div>
+  <table class="pg"><thead><tr><td><div class="hs"></div></td></tr></thead><tfoot><tr><td><div class="fs"></div></td></tr></tfoot><tbody><tr><td><div class="wrap">
+  <div class="head">${document.querySelector('.eva-logo').outerHTML}<div><h1>ECP Feature Hub</h1><div class="code">${esc(f.code)}</div></div></div>
+  <div class="title">${esc(f.title)}</div>
+  <div>${pills(f.conceptTypes, 'pill concept')}${pills(f.taskCategories, 'pill cat')}</div>
+  <table class="meta">${meta}</table>
+  ${docs}
+  ${cards}
+  </div></td></tr></tbody></table>
+  </body></html>`;
+}
+async function downloadPdf(code) {
+  const d = await call('getFeature', code);
+  const f = (d.items || []).find(x => x.code === code);
+  if (!f) { alert('This feature could not be loaded.'); return; }
+  const w = window.open('', '_blank');
+  if (!w) { alert('Allow pop-ups for this page to download the PDF.'); return; }
+  w.location.href = URL.createObjectURL(new Blob([pdfHtml(f)], { type: "text/html" }));
+  setTimeout(() => { w.focus(); w.print(); }, 500);
+}
+async function loadOptions() {
+  const o = await call('getOptions');
+  $('#concepts').innerHTML = o.conceptTypes.map(v => `<label class="chk"><input type="checkbox" class="cf" value="${esc(v)}"> ${esc(v)}</label>`).join('') || '<span class="muted">none yet</span>';
+  $('#categories').innerHTML = o.taskCategories.map(v => `<label class="chk"><input type="checkbox" class="kf" value="${esc(v)}"> ${esc(v)}</label>`).join('') || '<span class="muted">none yet</span>';
+  $('#senders').innerHTML = (o.senders || []).map(v => `<label class="chk"><input type="checkbox" class="sf" value="${esc(v)}"> ${esc(v)}</label>`).join('') || '<span class="muted">none yet</span>';
+}
+function selected(cls) { return [...document.querySelectorAll(cls)].filter(c => c.checked).map(c => c.value); }
+
+function renderSections(f) {
+  const docs = `<div class="card"><h3>Documents and links</h3>
+    ${(f.files || []).map(x => `<div>Attachment: ${esc(x)}</div>`).join('')}
+    ${(f.links || []).filter(l => !isEmailLink(l)).map(l => `<div>Link: <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a></div>`).join('')}
+    ${(!(f.files || []).length && !(f.links || []).length) ? '<div class="muted">None</div>' : ''}
+  </div>`;
+  if (!f.sections || !f.sections.length) {
+    return docs + `<div class="card"><h3>Acceptance criteria</h3><ul>${(f.acceptanceCriteria || []).map(x => `<li>${esc(x)}</li>`).join('') || '<li class="muted">None recorded</li>'}</ul></div>`;
+  }
+  const secs = f.sections.map(s => `<div class="card"><h3>${esc(s.title)}</h3>
+    ${(s.items || []).length ? `<ul>${s.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${(s.rows || []).length && s.rows.every(r => !r[1]) ? `<ul>${s.rows.map(r => `<li>${esc(r[0])}</li>`).join('')}</ul>` : ''}
+    ${(s.rows || []).length && s.rows.some(r => r[1]) ? rowsTable(s.rows) : ''}
+  </div>`).join('');
+  return docs + secs;
+}
+
+function detailHtml(f) {
+  return `<div class="muted">Stage: ${esc(f.stage)} · Product: ${esc(f.productType)} · Priority: ${esc(f.priority)} · Effort: ${esc(f.effortLevel)} · Affects go-live: ${esc(f.affectsGoLive)} · Summary: ${esc(f.summarySource)} · Fetched: ${esc(f.fetchedAt)} · Sent from: ${esc(f.senderIp || "-")}</div>
+    ${renderSections(f)}`;
+}
+
+async function loadFeatures() {
+  const p = new URLSearchParams();
+  const c = selected('.cf'), k = selected('.kf');
+  if (c.length) p.set('concept', c.join(','));
+  if (k.length) p.set('category', k.join(','));
+  const s = selected('.sf');
+  if (s.length) p.set('sentBy', s.join(','));
+  if ($('#codeF').value.trim()) p.set('code', $('#codeF').value.trim());
+  if ($('#textF').value.trim()) p.set('q', $('#textF').value.trim());
+  const d = await call('listFeatures', Object.fromEntries(p));
+  $('#countLbl').innerHTML = `Features <span class="count">${d.count}</span>`;
+  if (!d.items.length) {
+    $('#rows').innerHTML = '<tr><td colspan="6" class="empty">No features match these filters.</td></tr>';
+    return;
+  }
+  $('#rows').innerHTML = d.items.map(f => {
+    const isOpen = openCodes.has(f.code);
+    return `
+    <tr class="row" data-code="${esc(f.code)}">
+      <td class="codecell"><span class="arrow">${isOpen ? '&#9662;' : '&#9656;'}</span><b>${esc(f.code)}</b></td>
+      <td>${esc(f.title)}</td>
+      <td>${f.conceptTypes.map(t => `<span class="tag concept">${esc(t)}</span>`).join('')}</td>
+      <td>${f.taskCategories.map(t => `<span class="tag cat">${esc(t)}</span>`).join('')}</td>
+      <td class="muted">${esc(f.sentBy || '')}</td><td class="delcell"><button class="bin" data-del="${esc(f.code)}" title="Delete this task" aria-label="Delete this task" style="background:none;border:0;cursor:pointer;color:#8f6584;padding:4px;border-radius:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></td>
+    </tr>` + (isOpen ? `<tr><td colspan="6" class="detail">${pdfBar(f)}${detailHtml(f)}</td></tr>` : '');
+  }).join('');
+  document.querySelectorAll('button.bin').forEach(b => b.onclick = e => deleteOne(e, b.dataset.del));
+  document.querySelectorAll('tr.row').forEach(tr => tr.onclick = () => {
+    const code = tr.dataset.code;
+    if (openCodes.has(code)) openCodes.delete(code); else openCodes.add(code);
+    loadFeatures();
+  });
+}
+
+document.addEventListener('change', e => { if (e.target.matches('.cf,.kf,.sf')) loadFeatures(); });
+['#codeF', '#textF'].forEach(s => $(s).addEventListener('input', loadFeatures));
+$('#clearBtn').onclick = () => { document.querySelectorAll('.cf,.kf,.sf').forEach(c => c.checked = false); $('#codeF').value = ''; $('#textF').value = ''; loadFeatures(); };
+
+loadOptions(); loadFeatures();
+</script>
+</body>
+</html>
+
+
