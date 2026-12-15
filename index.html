@@ -286,8 +286,10 @@ async function downloadPdf(code) {
   if (!f) { alert('This feature could not be loaded.'); return; }
   const w = window.open('', '_blank');
   if (!w) { alert('Allow pop-ups for this page to download the PDF.'); return; }
-  w.location.href = URL.createObjectURL(new Blob([pdfHtml(f)], { type: "text/html" }));
-  setTimeout(() => { w.focus(); w.print(); }, 500);
+  w.document.open();
+  w.document.write(pdfHtml(f));
+  w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 700);
 }
 async function loadOptions() {
   const o = await call('getOptions');
@@ -358,6 +360,9 @@ document.addEventListener('change', e => { if (e.target.matches('.cf,.kf,.sf')) 
 $('#clearBtn').onclick = () => { document.querySelectorAll('.cf,.kf,.sf').forEach(c => c.checked = false); $('#codeF').value = ''; $('#textF').value = ''; loadFeatures(); };
 
 loadOptions(); loadFeatures();
+// Keep the list fresh: reload every 60 seconds and when the tab is shown again.
+setInterval(() => { if (!document.hidden) loadFeatures(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadFeatures(); });
 </script>
 </body>
 </html>
