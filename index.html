@@ -145,6 +145,7 @@ td.codecell > b { font-size: 13px; }
 .sumitem ul{margin:4px 0 0 18px;padding:0}
 .sumitem li{margin:2px 0}
 .sumitem a{color:#5b47a6;word-break:break-all}
+#sumBtn:disabled{opacity:.4;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -364,6 +365,7 @@ async function loadFeatures(force) {
   if (force || !allItems) { const d = await call('listFeatures', {}); allItems = d.items || []; }
   const items = filterItems(allItems);
   renderItems({ count: items.length, items });
+  updateSumBtn();
 }
 function renderItems(d) {
   $('#countLbl').innerHTML = `Features <span class="count">${d.count}</span>`;
@@ -395,6 +397,7 @@ document.addEventListener('change', e => { if (e.target.matches('.cf,.kf,.sf')) 
 $('#clearBtn').onclick = () => { document.querySelectorAll('.cf,.kf,.sf').forEach(c => c.checked = false); $('#codeF').value = ''; $('#textF').value = ''; loadFeatures(); };
 
 let currentSummary = [];
+function updateSumBtn() { const b = document.getElementById('sumBtn'); if (b) b.disabled = !selected('.cf').length; }
 function summaryHtml(f) {
   const links = (f.links || []).filter(l => !isEmailLink(l)).map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a></li>`).join('');
   const files = (f.files || []).map(x => `<li>${esc(x)}</li>`).join('');
@@ -414,6 +417,7 @@ function summaryHtml(f) {
   </div>`;
 }
 function openSummary() {
+  if (!selected('.cf').length) return;
   currentSummary = filterItems(allItems || []);
   $('#sumTitle').textContent = 'Summary: ' + currentSummary.length + ' task' + (currentSummary.length === 1 ? '' : 's');
   $('#sumBody').innerHTML = currentSummary.length ? currentSummary.map(summaryHtml).join('') : '<p>No tasks match the current filters.</p>';
