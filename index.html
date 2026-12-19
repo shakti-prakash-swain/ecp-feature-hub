@@ -164,7 +164,7 @@ td.codecell > b { font-size: 13px; }
     <section>
       <h2>Filters</h2>
       <input type="text" id="codeF" placeholder="Feature code">
-      <div style="margin-top:8px"><input type="text" id="textF" placeholder="Search text"></div>
+      <div style="margin-top:8px"><input type="text" id="textF" placeholder="Search concept Type"></div>
 
       <h2 style="margin-top:12px">Concept type</h2>
       <div id="concepts"></div>
@@ -354,7 +354,7 @@ function detailHtml(f) {
 let allItems = null;
 function filterItems(items) {
   const c = selected('.cf'), k = selected('.kf'), s = selected('.sf');
-  const code = $('#codeF').value.trim().toLowerCase(), q = $('#textF').value.trim().toLowerCase();
+  const code = $('#codeF').value.trim().toLowerCase(), q = '';
   return items.filter(f =>
     (!c.length || (f.conceptTypes || []).some(t => c.includes(t))) &&
     (!k.length || (f.taskCategories || []).some(t => k.includes(t))) &&
@@ -368,6 +368,10 @@ async function loadFeatures(force) {
   const items = filterItems(allItems);
   renderItems({ count: items.length, items });
   updateSumBtn();
+}
+function filterConceptList() {
+  const t = $('#textF').value.trim().toLowerCase();
+  document.querySelectorAll('#concepts label.chk').forEach(l => { l.style.display = l.textContent.toLowerCase().includes(t) ? '' : 'none'; });
 }
 function renderItems(d) {
   $('#countLbl').innerHTML = `Features <span class="count">${d.count}</span>`;
@@ -395,8 +399,9 @@ function renderItems(d) {
 }
 
 document.addEventListener('change', e => { if (e.target.matches('.cf,.kf,.sf')) loadFeatures(); });
-['#codeF', '#textF'].forEach(s => $(s).addEventListener('input', loadFeatures));
-$('#clearBtn').onclick = () => { document.querySelectorAll('.cf,.kf,.sf').forEach(c => c.checked = false); $('#codeF').value = ''; $('#textF').value = ''; loadFeatures(); };
+$('#codeF').addEventListener('input', loadFeatures);
+$('#textF').addEventListener('input', filterConceptList);
+$('#clearBtn').onclick = () => { document.querySelectorAll('.cf,.kf,.sf').forEach(c => c.checked = false); $('#codeF').value = ''; $('#textF').value = ''; filterConceptList(); loadFeatures(); };
 
 let currentSummary = [];
 function updateSumBtn() { const b = document.getElementById('sumBtn'); if (b) b.disabled = !selected('.cf').length; }
