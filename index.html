@@ -131,6 +131,21 @@ td.codecell > b { font-size: 13px; }
 .site-foot{text-align:center;font-size:12px;color:#8f7d92;padding:22px 16px 26px;letter-spacing:.3px}
 </style>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20400%20351.8%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0D%0A%20%20%20%20%3Cpath%20d%3D%22M319.6%2C298.5l-1.2%2C6.9h11.2l-1.1%2C6.1h-11.2l-1.4%2C7.4h12.6l-1.2%2C6.4h-21l6.1-33.3h21l-1.2%2C6.4h-12.7Z%22%20fill%3D%22%23fff%22%2F%3E%0D%0A%20%20%20%20%3Cpath%20d%3D%22M344.9%2C318.5l8.1-17.2h7.7l-12.6%2C24.1h-9l-4.2-24.1h7.7l2.2%2C17.2h0Z%22%20fill%3D%22%23fff%22%2F%3E%0D%0A%20%20%20%20%3Cpath%20d%3D%22M379.7%2C319.5h-11.5l-2.8%2C5.9h-7.9l16.7-33.3h8.7l5.7%2C33.3h-8l-.9-5.9h0ZM378.8%2C313.4l-1.8-12.3-5.9%2C12.3h7.7Z%22%20fill%3D%22%23fff%22%2F%3E%0D%0A%20%20%20%20%3Cpath%20d%3D%22M134.2%2C205.8c1-6.6%2C2.1-13.1%2C3.6-19.7%2C14.7-73.4%2C47.6-120.1%2C65.2-149.5-6%2C23.4-12.6%2C52.5-12.6%2C52.5-9.5%2C43.8-12.9%2C82.3-13%2C114%2C45.6-3.8%2C97.9-11.5%2C153.1-25.9%2C0%2C0%2C29.7-7.7%2C57.9-15.1-74.1%2C39.2-147.1%2C69.3-209.3%2C84.9%2C2.9%2C31.9%2C8.1%2C50.1%2C8.3%2C50.7l201.3-33.4V58.9c-.1%2C0-368.6-44.3-368.6-44.3v188.3s44.9%2C5.7%2C114.1%2C2.9h0c0%2C0%2C0%2C0%2C0%2C0Z%22%20fill%3D%22%23f69221%22%2F%3E%0D%0A%20%20%20%20%3Cpath%20d%3D%22M130.4%2C256.6c-64.8%2C9-110.4%2C8.3-110.4%2C8.3v60.6l112.9-18.7c-.3-2.1-2.8-22.6-2.5-50.3h0Z%22%20fill%3D%22%23f69221%22%2F%3E%0D%0A%20%20%3C%2Fsvg%3E">
+<style>
+.sumrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#sumModal{position:fixed;inset:0;background:rgba(40,25,45,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#sumModal.open{display:flex}
+.sumbox{background:#fff;border-radius:16px;width:min(920px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(40,25,45,.35)}
+.sumtop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #eee;flex-wrap:wrap}
+.sumtop b{color:#3b2d3f;font-size:15px}
+.sumbody{overflow:auto;padding:14px 18px;font-size:13px;color:#3b2d3f}
+.sumitem{border:1px solid #efe7f1;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.sumitem h4{margin:0 0 6px;color:#714B67;font-size:14px}
+.sumitem .sline{margin:4px 0;color:#5a4a5e}
+.sumitem ul{margin:4px 0 0 18px;padding:0}
+.sumitem li{margin:2px 0}
+.sumitem a{color:#5b47a6;word-break:break-all}
+</style>
 </head>
 <body>
 <header class="brand">
@@ -160,7 +175,7 @@ td.codecell > b { font-size: 13px; }
     </section>
   </div>
   <section>
-    <h2 id="countLbl">Features</h2>
+    <div class="sumrow"><h2 id="countLbl">Features</h2><button id="sumBtn" class="light">Summary</button></div>
     <table>
       <thead><tr><th style="white-space:nowrap">Code</th><th>Title</th><th>Concept type</th><th>Task category</th></tr></thead>
       <tbody id="rows"></tbody>
@@ -379,11 +394,55 @@ document.addEventListener('change', e => { if (e.target.matches('.cf,.kf,.sf')) 
 ['#codeF', '#textF'].forEach(s => $(s).addEventListener('input', loadFeatures));
 $('#clearBtn').onclick = () => { document.querySelectorAll('.cf,.kf,.sf').forEach(c => c.checked = false); $('#codeF').value = ''; $('#textF').value = ''; loadFeatures(); };
 
+let currentSummary = [];
+function summaryHtml(f) {
+  const links = (f.links || []).filter(l => !isEmailLink(l)).map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a></li>`).join('');
+  const files = (f.files || []).map(x => `<li>${esc(x)}</li>`).join('');
+  const sections = (f.sections || []).map(s => {
+    const pts = [...(s.items || []), ...((s.rows || []).map(r => r[0] + (r[1] ? ': ' + r[1] : '')))].slice(0, 3);
+    return `<li><b>${esc(s.title)}</b>${pts.length ? ': ' + pts.map(esc).join('; ') : ''}</li>`;
+  }).join('');
+  const list = (arr) => (arr || []).map(t => esc(t)).join(', ') || '-';
+  return `<div class="sumitem">
+    <h4>${esc(f.code)} &middot; ${esc(f.title)}</h4>
+    <div class="sline"><b>Business Analyst:</b> ${esc(f.businessAnalyst || '-')}</div>
+    <div class="sline"><b>Concept type:</b> ${list(f.conceptTypes)}</div>
+    <div class="sline"><b>Task category:</b> ${list(f.taskCategories)}</div>
+    <div class="sline"><b>Stage:</b> ${esc(f.stage || '-')}</div>
+    ${links || files ? `<div class="sline"><b>Documents and links:</b><ul>${files}${links}</ul></div>` : ''}
+    ${sections ? `<div class="sline"><b>Acceptance criteria (summary):</b><ul>${sections}</ul></div>` : ''}
+  </div>`;
+}
+function openSummary() {
+  currentSummary = filterItems(allItems || []);
+  $('#sumTitle').textContent = 'Summary: ' + currentSummary.length + ' task' + (currentSummary.length === 1 ? '' : 's');
+  $('#sumBody').innerHTML = currentSummary.length ? currentSummary.map(summaryHtml).join('') : '<p>No tasks match the current filters.</p>';
+  $('#sumModal').classList.add('open');
+  $('#sumBody').scrollTop = 0;
+}
+function closeSummary() { $('#sumModal').classList.remove('open'); }
+function downloadSummaryPdf() {
+  if (!currentSummary.length) { alert('No tasks to download.'); return; }
+  const pages = currentSummary.map(f => pdfHtml(f));
+  const style = (pages[0].match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
+  const bodies = pages.map(p => (p.match(/<body>([\s\S]*?)<\/body>/) || [])[1] || '');
+  const doc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>ECP Feature Hub Summary</title><style>' + style + '\n.pbreak{page-break-after:always}</style></head><body>' +
+    bodies.map(b => '<div class="pbreak">' + b + '</div>').join('') + '</body></html>';
+  const w = window.open('', '_blank');
+  if (!w) { alert('Allow pop-ups for this page to download the PDF.'); return; }
+  w.document.open(); w.document.write(doc); w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 700);
+}
+$('#sumBtn').onclick = openSummary;
+$('#sumClose').onclick = closeSummary;
+$('#sumPdf').onclick = downloadSummaryPdf;
+$('#sumModal').addEventListener('click', e => { if (e.target.id === 'sumModal') closeSummary(); });
 loadOptions(); loadFeatures();
 // Keep the list fresh: reload every 60 seconds and when the tab is shown again.
 setInterval(() => { if (!document.hidden) loadFeatures(true); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadFeatures(true); });
 </script>
+<div id="sumModal"><div class="sumbox"><div class="sumtop"><b id="sumTitle">Summary</b><div><button id="sumPdf" class="light">Download PDF</button> <button id="sumClose" class="light">Close</button></div></div><div class="sumbody" id="sumBody"></div></div></div>
 <footer class="site-foot">&copy; 2026 Evolutionary Algorithms Pvt. Ltd. All rights reserved.</footer>
 </body>
 </html>
