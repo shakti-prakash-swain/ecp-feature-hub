@@ -433,10 +433,12 @@ function downloadSummaryPdf() {
   w.document.open(); w.document.write(doc); w.document.close();
   setTimeout(() => { w.focus(); w.print(); }, 700);
 }
-$('#sumBtn').onclick = openSummary;
-$('#sumClose').onclick = closeSummary;
-$('#sumPdf').onclick = downloadSummaryPdf;
-$('#sumModal').addEventListener('click', e => { if (e.target.id === 'sumModal') closeSummary(); });
+document.addEventListener('DOMContentLoaded', () => {
+  $('#sumBtn').onclick = openSummary;
+  $('#sumClose').onclick = closeSummary;
+  $('#sumPdf').onclick = downloadSummaryPdf;
+  $('#sumModal').addEventListener('click', e => { if (e.target.id === 'sumModal') closeSummary(); });
+});
 loadOptions(); loadFeatures();
 // Keep the list fresh: reload every 60 seconds and when the tab is shown again.
 setInterval(() => { if (!document.hidden) loadFeatures(true); }, 60000);
