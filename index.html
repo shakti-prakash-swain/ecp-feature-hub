@@ -164,10 +164,11 @@ td.codecell > b { font-size: 13px; }
     <section>
       <h2>Filters</h2>
       <input type="text" id="codeF" placeholder="Feature code">
+      <div style="margin-top:8px"><input type="text" id="textF" placeholder="Search text"></div>
 
       <h2 style="margin-top:12px">Concept type</h2>
       <div id="concepts"></div>
-      <div style="margin-top:8px"><button class="light" id="conceptSearch">Search</button></div>
+
       <h2 style="margin-top:12px">Task category</h2>
       <div id="categories"></div>
       
@@ -353,7 +354,7 @@ function detailHtml(f) {
 let allItems = null;
 function filterItems(items) {
   const c = selected('.cf'), k = selected('.kf'), s = selected('.sf');
-  const code = $('#codeF').value.trim().toLowerCase(), q = '';
+  const code = $('#codeF').value.trim().toLowerCase(), q = $('#textF').value.trim().toLowerCase();
   return items.filter(f =>
     (!c.length || (f.conceptTypes || []).some(t => c.includes(t))) &&
     (!k.length || (f.taskCategories || []).some(t => k.includes(t))) &&
@@ -394,9 +395,8 @@ function renderItems(d) {
 }
 
 document.addEventListener('change', e => { if (e.target.matches('.cf,.kf,.sf')) loadFeatures(); });
-$('#codeF').addEventListener('input', loadFeatures);
-$('#conceptSearch').addEventListener('click', loadFeatures);
-$('#clearBtn').onclick = () => { document.querySelectorAll('.cf,.kf,.sf').forEach(c => c.checked = false); $('#codeF').value = ''; loadFeatures(); };
+['#codeF', '#textF'].forEach(s => $(s).addEventListener('input', loadFeatures));
+$('#clearBtn').onclick = () => { document.querySelectorAll('.cf,.kf,.sf').forEach(c => c.checked = false); $('#codeF').value = ''; $('#textF').value = ''; loadFeatures(); };
 
 let currentSummary = [];
 function updateSumBtn() { const b = document.getElementById('sumBtn'); if (b) b.disabled = !selected('.cf').length; }
