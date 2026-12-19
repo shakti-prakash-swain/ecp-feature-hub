@@ -407,7 +407,7 @@ function summaryHtml(f) {
   }).join('');
   const list = (arr) => (arr || []).map(t => esc(t)).join(', ') || '-';
   return `<div class="sumitem">
-    <h4>${esc(f.code)} &middot; ${esc(f.title)}</h4>
+    <h4>${esc(f.code)} &middot; ${esc(f.title)}${f.odooLink ? ` <a class="light" style="margin-left:8px;font-size:12px" href="${esc(f.odooLink)}" target="_blank" rel="noopener">Open in Odoo</a>` : ""}</h4>
     <div class="sline"><b>Business Analyst:</b> ${esc(f.businessAnalyst || '-')}</div>
     <div class="sline"><b>Concept type:</b> ${list(f.conceptTypes)}</div>
     <div class="sline"><b>Task category:</b> ${list(f.taskCategories)}</div>
